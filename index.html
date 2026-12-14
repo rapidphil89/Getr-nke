@@ -18,262 +18,88 @@
       --red: #ff3b30;
       --orange: #ff9500;
       --border: #e5e5ea;
+      --chip-bg: #ffffff;
+      --pill-bg: #e5f1ff;
       --safe-top: env(safe-area-inset-top, 44px);
       --safe-bottom: env(safe-area-inset-bottom, 20px);
     }
+    body.theme-night {
+      --bg: #0f1115;
+      --card: #1a1d24;
+      --text: #f2f2f7;
+      --muted: #98989f;
+      --primary: #0a84ff;
+      --green: #30d158;
+      --red: #ff453a;
+      --orange: #ff9f0a;
+      --border: #2c303a;
+      --chip-bg: #1a1d24;
+      --pill-bg: rgba(10, 132, 255, 0.2);
+    }
+    body.theme-bw { filter: grayscale(100%); }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: calc(90px + var(--safe-bottom)); }
-
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: calc(92px + var(--safe-bottom)); }
     header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(242, 242, 247, 0.94);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      position: sticky; top: 0; z-index: 50;
+      background: var(--bg);
       padding-top: calc(var(--safe-top) + 12px);
-      padding-left: 16px;
-      padding-right: 16px;
-      padding-bottom: 12px;
+      padding-left: 16px; padding-right: 16px; padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
     header h1 { margin: 0; font-size: 24px; font-weight: 700; }
-    .btn-top {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 20px;
-      padding: 8px 14px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .btn-top { background: var(--primary); color: #fff; border: none; border-radius: 20px; padding: 8px 14px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .btn-icon { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 18px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
     main { padding: 14px 16px; max-width: 640px; margin: 0 auto; }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
-
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
-    .card {
-      background: var(--card);
-      border-radius: 14px;
-      padding: 14px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-      margin-bottom: 12px;
-    }
+    .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; border: 1px solid var(--border); }
     .kpi-label { font-size: 12px; color: var(--muted); font-weight: 500; }
     .kpi-val { font-size: 22px; font-weight: 700; margin: 4px 0; }
     .kpi-sub { font-size: 11px; color: var(--muted); }
-    .red { color: var(--red); }
-    .green { color: var(--green); }
-
+    .red { color: var(--red); } .green { color: var(--green); } .orange { color: var(--orange); }
     input, select, textarea {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #fff;
-      font-size: 16px;
-      margin-bottom: 10px;
-      color: var(--text);
+      width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); font-size: 16px; margin-bottom: 10px; color: var(--text);
     }
-    .section-title {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      margin: 14px 0 8px 4px;
-    }
-
-    .group-bar {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 8px;
-      -webkit-overflow-scrolling: touch;
-    }
+    .section-title { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; margin: 14px 0 8px 4px; }
+    .group-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
     .group-bar::-webkit-scrollbar { display: none; }
-    .chip {
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      border-radius: 18px;
-      padding: 6px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .chip.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-
-    .toolbar-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .sort-toggle {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    .list-item {
-      background: var(--card);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
-      cursor: pointer;
-    }
-    .list-item:active { background: #f9f9fb; }
+    .chip { border: 1px solid var(--border); background: var(--chip-bg); color: var(--text); border-radius: 18px; padding: 6px 12px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+    .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .toolbar-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .sort-toggle { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 600; color: var(--text); cursor: pointer; }
+    .list-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; }
     .item-title { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .group-pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: #e5f1ff;
-      color: var(--primary);
-    }
-    .item-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .group-pill { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: var(--pill-bg); color: var(--primary); }
     .item-drinks { font-size: 13px; color: var(--text); margin-top: 4px; font-weight: 500; }
-    .badge {
-      font-weight: 700;
-      font-size: 14px;
-      padding: 6px 10px;
-      border-radius: 8px;
-      background: #f2f2f7;
-      white-space: nowrap;
-    }
-
-    .counter-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #f9f9fb;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-    }
-    .counter-controls { display: flex; align-items: center; gap: 10px; }
-    .step-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #fff;
-      font-size: 20px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
+    .item-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .badge { font-weight: 700; font-size: 14px; padding: 6px 10px; border-radius: 8px; background: var(--bg); white-space: nowrap; }
+    .drink-thumb { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); background: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+    .drink-thumb-sm { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); background: var(--bg); display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+    .counter-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+    .counter-controls { display: flex; align-items: center; gap: 8px; }
+    .step-btn { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 20px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .step-btn.plus { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .step-btn:active { transform: scale(0.96); }
-    .count-num { min-width: 26px; text-align: center; font-size: 17px; font-weight: 700; }
-
-    .btn {
-      width: 100%;
-      padding: 13px;
-      border-radius: 12px;
-      border: none;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      margin-top: 6px;
-    }
+    .count-num { min-width: 24px; text-align: center; font-size: 17px; font-weight: 700; }
+    .btn { width: 100%; padding: 13px; border-radius: 12px; border: none; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 6px; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-green { background: var(--green); color: #fff; }
     .btn-orange { background: var(--orange); color: #fff; }
     .btn-red { background: var(--red); color: #fff; }
-    .btn-gray { background: #e5e5ea; color: var(--text); }
-
-    nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(255,255,255,0.95);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      display: flex;
-      padding-bottom: var(--safe-bottom);
-      z-index: 50;
-    }
-    nav button {
-      flex: 1;
-      background: none;
-      border: none;
-      padding: 8px 4px;
-      font-size: 11px;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      cursor: pointer;
-    }
+    .btn-gray { background: var(--border); color: var(--text); }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--border); display: flex; padding-bottom: var(--safe-bottom); z-index: 50; }
+    nav button { flex: 1; background: none; border: none; padding: 8px 4px; font-size: 11px; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
     nav button.active { color: var(--primary); font-weight: 600; }
     nav button span.ico { font-size: 20px; }
-
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.45);
-      z-index: 100;
-      align-items: flex-end;
-      justify-content: center;
-    }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 100; align-items: flex-end; justify-content: center; }
     .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--card);
-      width: 100%;
-      max-width: 640px;
-      border-radius: 20px 20px 0 0;
-      padding: 20px 18px calc(24px + var(--safe-bottom));
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
+    .modal { background: var(--card); color: var(--text); width: 100%; max-width: 640px; border-radius: 20px 20px 0 0; padding: 20px 18px calc(24px + var(--safe-bottom)); max-height: 90vh; overflow-y: auto; border-top: 1px solid var(--border); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .modal-header h2 { margin: 0; font-size: 20px; }
-    .close-btn {
-      background: #e5e5ea;
-      border: none;
-      width: 32px;
-      height: 32px;
-      border-radius: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
+    .close-btn { background: var(--border); color: var(--text); border: none; width: 32px; height: 32px; border-radius: 16px; font-weight: bold; cursor: pointer; }
     .log-row { font-size: 13px; padding: 8px 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; gap: 8px; }
   </style>
 </head>
@@ -281,7 +107,10 @@
 
 <header>
   <h1 id="page-title">Strichliste</h1>
-  <button class="btn-top" id="top-action-btn" onclick="openAddPersonModal()">+ Kollege</button>
+  <div class="header-actions">
+    <button class="btn-icon" id="mode-cycle-btn" onclick="cycleDisplayMode()">Modus: Hell</button>
+    <button class="btn-top" id="top-action-btn" onclick="openAddPersonModal()">+ Kollege</button>
+  </div>
 </header>
 
 <main>
@@ -300,7 +129,7 @@
     <button class="btn btn-primary" onclick="openAddDrinkModal()">+ Neues Getränk anlegen</button>
   </div>
 
-  <div id="tab-gewinn" class="tab-content">
+  <div id="tab-abrechnung" class="tab-content">
     <div class="grid-2">
       <div class="card" style="margin:0">
         <div class="kpi-label">Offene Forderungen</div>
@@ -316,14 +145,25 @@
 
     <div class="grid-2">
       <div class="card" style="margin:0">
-        <div class="kpi-label">Guthaben / Voraus</div>
-        <div class="kpi-val green" id="kpi-credit">0,00 €</div>
-        <div class="kpi-sub">vorausbezahlt</div>
+        <div class="kpi-label">Vorauszahlung</div>
+        <div class="kpi-val orange" id="kpi-prepaid">0,00 €</div>
+        <div class="kpi-sub">aus eigener Tasche</div>
       </div>
       <div class="card" style="margin:0">
         <div class="kpi-label">Schwund / Diebstahl</div>
         <div class="kpi-val red" id="kpi-loss">0,00 €</div>
         <div class="kpi-sub" id="kpi-loss-count">0 Dosen fehlen</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="kpi-label">Pfand-Spende (freies Pfand)</div>
+      <div class="kpi-val green" id="kpi-pfand-donation" style="font-size:20px;">0,00 €</div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:10px;" id="pfand-donation-sub">Bisher zurückgebracht: 0,00 €</div>
+      <div style="display:flex; gap:8px;">
+        <input type="text" inputmode="decimal" id="pfand-donation-input" placeholder="Betrag in € (z. B. 4,50)" style="margin:0;" />
+        <button class="btn btn-green" style="margin:0; width:auto; padding:0 14px;" onclick="addPfandDonation()">+ Spende</button>
+        <button class="btn btn-gray" style="margin:0; width:auto; padding:0 14px;" onclick="returnPfandDonation()">Zurück</button>
       </div>
     </div>
 
@@ -342,16 +182,24 @@
       <p style="font-size:13px; color:var(--muted); margin-top:4px;">Erstellt eine Übersicht der offenen Beträge für deine WhatsApp-Gruppe.</p>
       <label style="font-size:13px; color:var(--muted);">Gruppe filtern (optional)</label>
       <select id="wa-group-select" onchange="updateWhatsAppPreview()">
-        <option value="ALL">Alle Gruppen (A1–C2)</option>
+        <option value="ALL">Alle Gruppen</option>
         <option value="A1">Gruppe A1</option>
         <option value="A2">Gruppe A2</option>
         <option value="B1">Gruppe B1</option>
         <option value="B2">Gruppe B2</option>
         <option value="C1">Gruppe C1</option>
         <option value="C2">Gruppe C2</option>
+        <option value="Sonstige">Gruppe Sonstige</option>
       </select>
-      <textarea id="wa-preview" rows="6" style="font-size:14px; background:#f9f9fb;" readonly></textarea>
+      <textarea id="wa-preview" rows="6" style="font-size:14px; background:var(--bg);" readonly></textarea>
       <button class="btn btn-green" onclick="copyWhatsAppText()">📋 WhatsApp-Text kopieren</button>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Anzeige-Modus</h3>
+      <button class="btn btn-gray" onclick="setDisplayMode('light')">☀️ Hell</button>
+      <button class="btn btn-gray" onclick="setDisplayMode('night')">🌙 Night-Modus</button>
+      <button class="btn btn-gray" onclick="setDisplayMode('bw')">⬛ Schwarz-Weiß</button>
     </div>
 
     <div class="card">
@@ -376,7 +224,7 @@
 <nav>
   <button class="active" onclick="switchTab('strichliste', this)"><span class="ico">👥</span>Strichliste</button>
   <button onclick="switchTab('kuehlschrank', this)"><span class="ico">🧊</span>Kühlschrank</button>
-  <button onclick="switchTab('gewinn', this)"><span class="ico">📊</span>Gewinn & Log</button>
+  <button onclick="switchTab('abrechnung', this)"><span class="ico">📊</span>Abrechnung</button>
   <button onclick="switchTab('setup', this)"><span class="ico">⚙️</span>Setup & Backup</button>
 </nav>
 
@@ -385,8 +233,9 @@
 </div>
 
 <script>
-  const STORAGE_KEY = 'getraenke_kasse_v3';
-  const GROUPS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+  const STORAGE_KEY = 'getraenke_kasse_v4';
+  const GROUPS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'Sonstige'];
+  const MODES = ['light', 'night', 'bw'];
 
   function parseDecimal(val) {
     if (typeof val === 'number') return val;
@@ -395,99 +244,122 @@
   }
 
   function loadInitialState() {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('getraenke_kasse_v2');
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('getraenke_kasse_v3') || localStorage.getItem('getraenke_kasse_v2');
     const parsed = raw ? JSON.parse(raw) : null;
     const base = parsed || {
       people: [],
-      drinks: [
-        { id: 'd1', name: 'Red Bull 0,25l', stock: 0, sellPrice: 2.00, avgCost: 1.59, pfand: 0.25 }
-      ],
+      drinks: [{ id: 'd1', name: 'Red Bull 0,25l', stock: 0, sellPrice: 2.00, avgCost: 1.59, pfand: 0.25, image: '' }],
       logs: [],
-      totalRevenue: 0,
-      totalCostOfGoods: 0,
-      totalLossValue: 0,
-      totalLossCount: 0,
-      pfandPaidOut: 0,
-      pfandCollected: 0
+      totalRevenue: 0, totalCostOfGoods: 0, totalLossValue: 0, totalLossCount: 0,
+      pfandPaidOut: 0, pfandCollected: 0, pfandDonationOpen: 0, pfandDonationReturned: 0,
+      prepaidTotal: 0, displayMode: 'light'
     };
     base.people = (base.people || []).map(p => ({
       ...p,
-      group: GROUPS.includes(p.group) ? p.group : 'A1',
+      group: GROUPS.includes(p.group) ? p.group : 'Sonstige',
+      balance: p.balance < 0 ? p.balance : 0,
       taken: p.taken || {}
     }));
+    base.drinks = (base.drinks || []).map(d => ({ ...d, image: d.image || '' }));
+    base.pfandDonationOpen = base.pfandDonationOpen || 0;
+    base.pfandDonationReturned = base.pfandDonationReturned || 0;
+    base.prepaidTotal = base.prepaidTotal || 0;
+    base.displayMode = MODES.includes(base.displayMode) ? base.displayMode : 'light';
     return base;
   }
 
   let state = loadInitialState();
   let selectedGroup = 'ALL';
   let sortMode = 'alpha';
+  let draftDrinkImage = '';
+
+  function applyDisplayMode() {
+    document.body.classList.remove('theme-night', 'theme-bw');
+    if (state.displayMode === 'night') document.body.classList.add('theme-night');
+    else if (state.displayMode === 'bw') document.body.classList.add('theme-bw');
+    const labels = { light: 'Modus: Hell', night: 'Modus: Night', bw: 'Modus: S/W' };
+    const btn = document.getElementById('mode-cycle-btn');
+    if (btn) btn.innerText = labels[state.displayMode] || 'Modus: Hell';
+  }
+
+  function setDisplayMode(mode) {
+    if (!MODES.includes(mode)) return;
+    state.displayMode = mode;
+    applyDisplayMode();
+    save();
+  }
+
+  function cycleDisplayMode() {
+    const idx = MODES.indexOf(state.displayMode);
+    setDisplayMode(MODES[(idx + 1) % MODES.length]);
+  }
 
   function save() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     renderAll();
   }
 
-  function fmt(num) {
-    return (num || 0).toFixed(2).replace('.', ',') + ' €';
-  }
+  function fmt(num) { return (num || 0).toFixed(2).replace('.', ',') + ' €'; }
 
   function switchTab(tab, btn) {
     document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
     document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
     document.getElementById('tab-' + tab).classList.add('active');
     btn.classList.add('active');
-
-    const titles = {
-      strichliste: 'Strichliste',
-      kuehlschrank: 'Kühlschrank',
-      gewinn: 'Gewinn & Log',
-      setup: 'Setup & Backup'
-    };
+    const titles = { strichliste: 'Strichliste', kuehlschrank: 'Kühlschrank', abrechnung: 'Abrechnung', setup: 'Setup & Backup' };
     document.getElementById('page-title').innerText = titles[tab];
-
     const topBtn = document.getElementById('top-action-btn');
-    if (tab === 'strichliste') {
-      topBtn.style.display = 'inline-block';
-      topBtn.innerText = '+ Kollege';
-      topBtn.onclick = openAddPersonModal;
-    } else if (tab === 'kuehlschrank') {
-      topBtn.style.display = 'inline-block';
-      topBtn.innerText = '+ Getränk';
-      topBtn.onclick = openAddDrinkModal;
-    } else {
-      topBtn.style.display = 'none';
-    }
+    if (tab === 'strichliste') { topBtn.style.display = 'inline-block'; topBtn.innerText = '+ Kollege'; topBtn.onclick = openAddPersonModal; }
+    else if (tab === 'kuehlschrank') { topBtn.style.display = 'inline-block'; topBtn.innerText = '+ Getränk'; topBtn.onclick = openAddDrinkModal; }
+    else { topBtn.style.display = 'none'; }
     renderAll();
   }
 
-  function openModal(html) {
-    document.getElementById('modal-content').innerHTML = html;
-    document.getElementById('modal-backdrop').classList.add('open');
+  function openModal(html) { document.getElementById('modal-content').innerHTML = html; document.getElementById('modal-backdrop').classList.add('open'); }
+  function closeModal() { document.getElementById('modal-backdrop').classList.remove('open'); }
+  function closeModalOnBg(e) { if (e.target.id === 'modal-backdrop') closeModal(); }
+
+  function renderDrinkThumb(drink, small = false) {
+    const cls = small ? 'drink-thumb-sm' : 'drink-thumb';
+    if (drink && drink.image) return `<img class="${cls}" src="${drink.image}" alt="${drink.name}" />`;
+    return `<span class="${cls}">🥤</span>`;
   }
 
-  function closeModal() {
-    document.getElementById('modal-backdrop').classList.remove('open');
+  function handleDrinkImageUpload(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const maxSide = 140;
+        let w = img.width, h = img.height;
+        if (w > h && w > maxSide) { h = Math.round((h * maxSide) / w); w = maxSide; }
+        else if (h >= w && h > maxSide) { w = Math.round((w * maxSide) / h); h = maxSide; }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        draftDrinkImage = canvas.toDataURL('image/jpeg', 0.72);
+        const preview = document.getElementById('drink-img-preview');
+        if (preview) preview.innerHTML = `<img src="${draftDrinkImage}" style="width:48px;height:48px;border-radius:10px;object-fit:cover;border:1px solid var(--border);" /> <span style="font-size:12px;color:var(--muted);">Minibild bereit</span>`;
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
   }
 
-  function closeModalOnBg(e) {
-    if (e.target.id === 'modal-backdrop') closeModal();
+  function clearDraftDrinkImage() {
+    draftDrinkImage = '';
+    const preview = document.getElementById('drink-img-preview');
+    if (preview) preview.innerHTML = `<span style="font-size:12px;color:var(--muted);">Kein Minibild gewählt (Standard: 🥤)</span>`;
   }
 
   function renderGroupChips() {
     const bar = document.getElementById('group-filter-bar');
-    const chips = ['ALL', ...GROUPS];
-    bar.innerHTML = chips.map(g => {
-      const label = g === 'ALL' ? 'Alle Gruppen' : g;
-      const active = selectedGroup === g ? 'active' : '';
-      return `<button class="chip ${active}" onclick="selectGroup('${g}')">${label}</button>`;
-    }).join('');
+    bar.innerHTML = ['ALL', ...GROUPS].map(g => `<button class="chip ${selectedGroup === g ? 'active' : ''}" onclick="selectGroup('${g}')">${g === 'ALL' ? 'Alle Gruppen' : g}</button>`).join('');
   }
 
-  function selectGroup(g) {
-    selectedGroup = g;
-    renderPeople();
-  }
-
+  function selectGroup(g) { selectedGroup = g; renderPeople(); }
   function toggleSortMode() {
     sortMode = sortMode === 'alpha' ? 'group' : 'alpha';
     document.getElementById('sort-toggle-btn').innerText = sortMode === 'alpha' ? 'Sortierung: A–Z' : 'Sortierung: Gruppe';
@@ -501,16 +373,11 @@
   function openAddPersonModal() {
     const defaultGroup = selectedGroup !== 'ALL' ? selectedGroup : 'A1';
     openModal(`
-      <div class="modal-header">
-        <h2>Neuen Kollegen anlegen</h2>
-        <button class="close-btn" onclick="closeModal()">✕</button>
-      </div>
+      <div class="modal-header"><h2>Neuen Kollegen anlegen</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
       <label style="font-size:13px; color:var(--muted);">Name</label>
       <input type="text" id="new-person-name" placeholder="z. B. BRANDSTETTER" />
       <label style="font-size:13px; color:var(--muted);">Gruppe / Halbgruppe</label>
       <select id="new-person-group">${groupOptionsHtml(defaultGroup)}</select>
-      <label style="font-size:13px; color:var(--muted);">Startguthaben in € (optional)</label>
-      <input type="text" inputmode="decimal" id="new-person-credit" placeholder="0,00" />
       <button class="btn btn-primary" onclick="addPerson()">Speichern</button>
     `);
     setTimeout(() => document.getElementById('new-person-name')?.focus(), 100);
@@ -519,78 +386,58 @@
   function addPerson() {
     const name = document.getElementById('new-person-name').value.trim();
     const group = document.getElementById('new-person-group').value;
-    const credit = parseDecimal(document.getElementById('new-person-credit').value) || 0;
     if (!name) return alert('Bitte einen Namen eingeben.');
-    state.people.push({
-      id: 'p_' + Date.now(),
-      name,
-      group,
-      balance: credit,
-      taken: {}
-    });
-    if (credit > 0) addLog(`${name} (${group}): Startguthaben +${fmt(credit)}`);
-    save();
-    closeModal();
+    state.people.push({ id: 'p_' + Date.now(), name, group, balance: 0, taken: {} });
+    save(); closeModal();
   }
 
   function changePersonGroup(personId, newGroup) {
     const p = state.people.find(x => x.id === personId);
     if (!p) return;
-    p.group = newGroup;
-    save();
+    p.group = newGroup; save();
   }
 
   function openPersonModal(personId) {
     const p = state.people.find(x => x.id === personId);
     if (!p) return;
-
     const openAmount = p.balance < 0 ? Math.abs(p.balance) : 0;
-    const balanceLine = p.balance < 0
-      ? `Offener Betrag: <strong class="red">${fmt(openAmount)}</strong>`
-      : `Guthaben: <strong class="green">${fmt(p.balance)}</strong>`;
-
     const drinkRows = state.drinks.map(d => {
       const count = (p.taken && p.taken[d.id]) || 0;
       const stockCls = d.stock <= 0 ? 'red' : '';
       return `
         <div class="counter-row">
-          <div>
-            <div style="font-weight:600; font-size:15px;">${d.name}</div>
-            <div style="font-size:12px; color:var(--muted);">${fmt(d.sellPrice)} · Kühlschrank: <span class="${stockCls}">${d.stock}</span></div>
+          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+            ${renderDrinkThumb(d, true)}
+            <div style="min-width:0;">
+              <div style="font-weight:600; font-size:15px;">${d.name}</div>
+              <div style="font-size:12px; color:var(--muted);">${fmt(d.sellPrice)} · Kühlschrank: <span class="${stockCls}">${d.stock}</span></div>
+            </div>
           </div>
           <div class="counter-controls">
             <button class="step-btn" onclick="adjustDrink('${p.id}', '${d.id}', -1)" ${count <= 0 ? 'disabled style="opacity:0.35;"' : ''}>−</button>
             <span class="count-num">${count}</span>
             <button class="step-btn plus" onclick="adjustDrink('${p.id}', '${d.id}', 1)">+</button>
           </div>
-        </div>
-      `;
+        </div>`;
     }).join('');
 
     openModal(`
       <div class="modal-header">
-        <div>
-          <h2>${p.name}</h2>
-          <div style="font-size:12px; color:var(--muted); margin-top:2px;">Gruppe ${p.group}</div>
-        </div>
+        <div><h2>${p.name}</h2><div style="font-size:12px; color:var(--muted); margin-top:2px;">Gruppe ${p.group}</div></div>
         <button class="close-btn" onclick="closeModal()">✕</button>
       </div>
-
       <div class="section-title" style="margin-left:0; margin-top:4px;">GETRÄNKE AUSWÄHLEN (+ / −)</div>
       ${drinkRows || '<div class="card" style="font-size:13px; color:var(--muted);">Noch keine Getränke im Kühlschrank angelegt.</div>'}
-
-      <div class="card" style="background:#f9f9fb; margin-top:14px;">
-        <div style="font-size:15px; margin-bottom:10px;">${balanceLine}</div>
+      <div class="card" style="background:var(--bg); margin-top:14px;">
+        <div style="font-size:15px; margin-bottom:10px;">Offener Betrag: <strong class="red">${fmt(openAmount)}</strong></div>
         <label style="font-size:12px; color:var(--muted);">Bezahlten Betrag eintragen (€)</label>
         <div style="display:flex; gap:8px;">
           <input type="text" inputmode="decimal" id="pay-amount" placeholder="Betrag in €" value="${openAmount > 0 ? openAmount.toFixed(2).replace('.', ',') : ''}" style="margin:0;" />
           <button class="btn btn-green" style="margin:0; width:auto; padding:0 18px;" onclick="recordPayment('${p.id}')">Bezahlt</button>
         </div>
       </div>
-
       <label style="font-size:12px; color:var(--muted);">Gruppe wechseln</label>
       <select onchange="changePersonGroup('${p.id}', this.value)">${groupOptionsHtml(p.group)}</select>
-
       <button class="btn btn-gray" style="color:var(--red);" onclick="deletePerson('${p.id}')">Kollegen löschen</button>
     `);
   }
@@ -599,64 +446,48 @@
     const p = state.people.find(x => x.id === personId);
     const d = state.drinks.find(x => x.id === drinkId);
     if (!p || !d) return;
-
     p.taken = p.taken || {};
     const currentCount = p.taken[drinkId] || 0;
     if (delta < 0 && currentCount <= 0) return;
-
-    if (delta > 0 && d.stock <= 0) {
-      if (!confirm(`${d.name} hat im Kühlschrank 0 Stück Bestand. Trotzdem +1 buchen?`)) return;
-    }
-
+    if (delta > 0 && d.stock <= 0 && !confirm(`${d.name} hat im Kühlschrank 0 Stück Bestand. Trotzdem +1 buchen?`)) return;
     p.taken[drinkId] = currentCount + delta;
     if (p.taken[drinkId] <= 0) delete p.taken[drinkId];
-
-    p.balance -= delta * d.sellPrice;
+    p.balance = Math.min(0, p.balance - delta * d.sellPrice);
     d.stock -= delta;
-
     state.totalRevenue += delta * d.sellPrice;
     state.totalCostOfGoods += delta * (d.avgCost + d.pfand);
     state.pfandCollected += delta * d.pfand;
-
-    const sign = delta > 0 ? '+1' : '−1';
-    addLog(`${p.name}: ${sign} ${d.name}`);
-    save();
-    openPersonModal(personId);
+    addLog(`${p.name}: ${delta > 0 ? '+1' : '−1'} ${d.name}`);
+    save(); openPersonModal(personId);
   }
 
   function recordPayment(personId) {
     const p = state.people.find(x => x.id === personId);
     const val = parseDecimal(document.getElementById('pay-amount').value);
     if (!p || isNaN(val) || val <= 0) return alert('Bitte einen gültigen Betrag eingeben.');
-
-    const wasDebt = p.balance < 0;
-    const prevDebt = wasDebt ? Math.abs(p.balance) : 0;
-
-    p.balance += val;
-    if (wasDebt && val >= prevDebt - 0.001) {
-      p.taken = {};
-    }
-
-    addLog(`💶 ${p.name} zahlt ${fmt(val)}`);
-    save();
-    openPersonModal(personId);
+    const prevDebt = p.balance < 0 ? Math.abs(p.balance) : 0;
+    const applied = Math.min(prevDebt, val);
+    p.balance = Math.min(0, p.balance + applied);
+    if (applied >= prevDebt - 0.001) p.taken = {};
+    addLog(`💶 ${p.name} zahlt ${fmt(applied)}`);
+    save(); openPersonModal(personId);
   }
 
   function deletePerson(personId) {
     if (!confirm('Kollegen wirklich löschen?')) return;
     state.people = state.people.filter(x => x.id !== personId);
-    save();
-    closeModal();
+    save(); closeModal();
   }
 
   function openAddDrinkModal() {
+    draftDrinkImage = '';
     openModal(`
-      <div class="modal-header">
-        <h2>Neues Getränk anlegen</h2>
-        <button class="close-btn" onclick="closeModal()">✕</button>
-      </div>
+      <div class="modal-header"><h2>Neues Getränk anlegen</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
       <label style="font-size:13px; color:var(--muted);">Bezeichnung</label>
       <input type="text" id="d-name" placeholder="z. B. Red Bull 0,25l" />
+      <label style="font-size:13px; color:var(--muted);">Minibild (optional)</label>
+      <input type="file" accept="image/*" onchange="handleDrinkImageUpload(event)" />
+      <div id="drink-img-preview" style="display:flex; align-items:center; gap:10px; margin-bottom:10px;"><span style="font-size:12px;color:var(--muted);">Kein Minibild gewählt (Standard: 🥤)</span></div>
       <label style="font-size:13px; color:var(--muted);">Verkaufspreis an Kollegen (€)</label>
       <input type="text" inputmode="decimal" id="d-sell" value="2,00" />
       <label style="font-size:13px; color:var(--muted);">Einkaufspreis pro Dose ohne Pfand (€)</label>
@@ -665,6 +496,8 @@
       <input type="text" inputmode="decimal" id="d-pfand" value="0,25" />
       <label style="font-size:13px; color:var(--muted);">Anfangsbestand (Dosen)</label>
       <input type="number" id="d-stock" value="24" />
+      <label style="font-size:13px; color:var(--muted);">Davon bereits von dir vorausbezahlt (€)</label>
+      <input type="text" inputmode="decimal" id="d-prepaid" value="0,00" />
       <button class="btn btn-primary" onclick="addDrink()">Speichern</button>
     `);
   }
@@ -675,98 +508,112 @@
     const avgCost = parseDecimal(document.getElementById('d-cost').value) || 0;
     const pfand = parseDecimal(document.getElementById('d-pfand').value) || 0;
     const stock = parseInt(document.getElementById('d-stock').value) || 0;
+    const prepaid = parseDecimal(document.getElementById('d-prepaid').value) || 0;
     if (!name) return alert('Bitte Namen eingeben.');
-
-    state.drinks.push({ id: 'd_' + Date.now(), name, stock, sellPrice, avgCost, pfand });
-    if (stock > 0) {
-      state.pfandPaidOut += stock * pfand;
-      addLog(`📦 Einkauf: ${stock}x ${name} à ${fmt(avgCost)} (+${fmt(pfand)} Pfand)`);
-    }
-    save();
-    closeModal();
+    state.drinks.push({ id: 'd_' + Date.now(), name, stock, sellPrice, avgCost, pfand, image: draftDrinkImage || '' });
+    if (stock > 0) { state.pfandPaidOut += stock * pfand; addLog(`📦 Einkauf: ${stock}x ${name} à ${fmt(avgCost)} (+${fmt(pfand)} Pfand)`); }
+    if (prepaid > 0) state.prepaidTotal += prepaid;
+    draftDrinkImage = '';
+    save(); closeModal();
   }
 
   function openDrinkManageModal(drinkId) {
     const d = state.drinks.find(x => x.id === drinkId);
     if (!d) return;
-
+    draftDrinkImage = d.image || '';
     openModal(`
       <div class="modal-header">
-        <h2>${d.name}</h2>
+        <div style="display:flex; align-items:center; gap:10px;">${renderDrinkThumb(d, false)}<h2 style="margin:0;">${d.name}</h2></div>
         <button class="close-btn" onclick="closeModal()">✕</button>
       </div>
-      <div style="font-size:14px; color:var(--muted); margin-bottom:14px;">
-        Aktueller Soll-Bestand: <strong>${d.stock} Stück</strong><br>
-        VK: ${fmt(d.sellPrice)} · Ø EK: ${fmt(d.avgCost)} + ${fmt(d.pfand)} Pfand
+      <div style="font-size:14px; color:var(--muted); margin-bottom:14px;">Aktueller Soll-Bestand: <strong>${d.stock} Stück</strong><br>VK: ${fmt(d.sellPrice)} · Ø EK: ${fmt(d.avgCost)} + ${fmt(d.pfand)} Pfand</div>
+      <div class="section-title" style="margin-left:0;">MINIBILD ÄNDERN</div>
+      <input type="file" accept="image/*" onchange="handleDrinkImageUpload(event)" />
+      <div id="drink-img-preview" style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px;">
+        <div style="display:flex; align-items:center; gap:10px;">${renderDrinkThumb(d, false)}<span style="font-size:12px; color:var(--muted);">Aktuelles Minibild</span></div>
+        <button class="btn btn-gray" style="width:auto; padding:6px 10px; font-size:12px; margin:0;" onclick="clearDraftDrinkImage()">Entfernen</button>
       </div>
-
+      <button class="btn btn-gray" style="margin-bottom:14px;" onclick="saveDrinkImage('${d.id}')">Minibild speichern</button>
       <div class="section-title" style="margin-left:0;">1. NEUEN EINKAUF EINTRAGEN</div>
       <div class="grid-2" style="margin-bottom:6px;">
-        <div>
-          <label style="font-size:12px; color:var(--muted);">Menge (Dosen)</label>
-          <input type="number" id="buy-qty" value="24" />
-        </div>
-        <div>
-          <label style="font-size:12px; color:var(--muted);">EK pro Dose (€)</label>
-          <input type="text" inputmode="decimal" id="buy-cost" value="${d.avgCost.toFixed(2).replace('.', ',')}" />
-        </div>
+        <div><label style="font-size:12px; color:var(--muted);">Menge (Dosen)</label><input type="number" id="buy-qty" value="24" /></div>
+        <div><label style="font-size:12px; color:var(--muted);">EK pro Dose (€)</label><input type="text" inputmode="decimal" id="buy-cost" value="${d.avgCost.toFixed(2).replace('.', ',')}" /></div>
       </div>
+      <label style="font-size:12px; color:var(--muted);">Vorauszahlung aus eigener Tasche (€, optional)</label>
+      <input type="text" inputmode="decimal" id="buy-prepaid" value="0,00" />
       <button class="btn btn-primary" onclick="restockDrink('${d.id}')">+ Einkauf dazubuchen</button>
-
       <div class="section-title" style="margin-left:0; margin-top:18px;">2. KÜHLSCHRANK-INVENTUR (SCHWUND / DIEBSTAHL)</div>
       <label style="font-size:12px; color:var(--muted);">Tatsächlich gezählte Dosen im Kühlschrank:</label>
       <div style="display:flex; gap:8px;">
         <input type="number" id="inv-actual" value="${Math.max(0, d.stock)}" style="margin:0;" />
         <button class="btn btn-orange" style="margin:0; width:auto; padding:0 16px;" onclick="runInventory('${d.id}')">Prüfen</button>
       </div>
-
       <button class="btn btn-gray" style="margin-top:16px; color:var(--red);" onclick="deleteDrink('${d.id}')">Getränk löschen</button>
     `);
+  }
+
+  function saveDrinkImage(drinkId) {
+    const d = state.drinks.find(x => x.id === drinkId);
+    if (!d) return;
+    d.image = draftDrinkImage || '';
+    save(); openDrinkManageModal(drinkId);
   }
 
   function restockDrink(drinkId) {
     const d = state.drinks.find(x => x.id === drinkId);
     const qty = parseInt(document.getElementById('buy-qty').value);
     const cost = parseDecimal(document.getElementById('buy-cost').value);
+    const prepaid = parseDecimal(document.getElementById('buy-prepaid').value) || 0;
     if (!d || isNaN(qty) || qty <= 0 || isNaN(cost)) return alert('Bitte gültige Werte eingeben.');
-
     const totalOldVal = Math.max(0, d.stock) * d.avgCost;
     const totalNewVal = qty * cost;
     const newTotalStock = Math.max(0, d.stock) + qty;
     d.avgCost = newTotalStock > 0 ? (totalOldVal + totalNewVal) / newTotalStock : cost;
     d.stock += qty;
-
     state.pfandPaidOut += qty * d.pfand;
+    if (prepaid > 0) state.prepaidTotal += prepaid;
     addLog(`📦 Nachkauf: +${qty}x ${d.name} à ${fmt(cost)}`);
-    save();
-    closeModal();
+    save(); closeModal();
   }
 
   function runInventory(drinkId) {
     const d = state.drinks.find(x => x.id === drinkId);
     const actual = parseInt(document.getElementById('inv-actual').value);
     if (!d || isNaN(actual) || actual < 0) return alert('Bitte gültige Anzahl eingeben.');
-
     const diff = d.stock - actual;
     if (diff > 0) {
       const lossVal = diff * (d.avgCost + d.pfand);
-      state.totalLossCount += diff;
-      state.totalLossValue += lossVal;
+      state.totalLossCount += diff; state.totalLossValue += lossVal;
       addLog(`🚨 Schwund/Diebstahl: ${diff}x ${d.name} (-${fmt(lossVal)})`);
       alert(`${diff} Dosen fehlen! Wurden als Schwund/Diebstahl (-${fmt(lossVal)}) vom Gewinn abgezogen.`);
-    } else if (diff < 0) {
-      addLog(`ℹ️ Inventur-Plus: +${Math.abs(diff)}x ${d.name}`);
-    }
-    d.stock = actual;
-    save();
-    closeModal();
+    } else if (diff < 0) addLog(`ℹ️ Inventur-Plus: +${Math.abs(diff)}x ${d.name}`);
+    d.stock = actual; save(); closeModal();
   }
 
   function deleteDrink(drinkId) {
     if (!confirm('Getränk wirklich löschen?')) return;
     state.drinks = state.drinks.filter(x => x.id !== drinkId);
+    save(); closeModal();
+  }
+
+  function addPfandDonation() {
+    const val = parseDecimal(document.getElementById('pfand-donation-input').value);
+    if (isNaN(val) || val <= 0) return alert('Bitte einen Betrag für die Pfand-Spende eingeben.');
+    state.pfandDonationOpen += val;
+    document.getElementById('pfand-donation-input').value = '';
+    addLog(`♻️ Pfand-Spende dazu: +${fmt(val)}`);
     save();
-    closeModal();
+  }
+
+  function returnPfandDonation() {
+    const inputVal = parseDecimal(document.getElementById('pfand-donation-input').value);
+    if (state.pfandDonationOpen <= 0) return alert('Aktuell ist kein offenes Spenden-Pfand vorhanden.');
+    const amount = (!isNaN(inputVal) && inputVal > 0) ? Math.min(state.pfandDonationOpen, inputVal) : state.pfandDonationOpen;
+    state.pfandDonationOpen -= amount;
+    state.pfandDonationReturned += amount;
+    document.getElementById('pfand-donation-input').value = '';
+    addLog(`♻️ Pfand-Spende zurückgebracht: ${fmt(amount)}`);
+    save();
   }
 
   function buildWhatsAppSummary() {
@@ -774,13 +621,9 @@
     const list = state.people
       .filter(p => p.balance < -0.001 && (grp === 'ALL' || p.group === grp))
       .sort((a, b) => a.name.localeCompare(b.name, 'de', { sensitivity: 'base' }));
-
-    if (list.length === 0) {
-      return 'Keine offenen Beträge vorhanden 👍';
-    }
+    if (list.length === 0) return 'Keine offenen Beträge vorhanden 👍';
     const header = grp === 'ALL' ? 'Offene Getränke-Beträge:' : `Offene Getränke-Beträge (Gruppe ${grp}):`;
-    const lines = list.map(p => `${p.name}: ${fmt(Math.abs(p.balance))}`);
-    return `${header}\n\n${lines.join('\n')}`;
+    return `${header}\n\n${list.map(p => `${p.name}: ${fmt(Math.abs(p.balance))}`).join('\n')}`;
   }
 
   function updateWhatsAppPreview() {
@@ -790,11 +633,8 @@
 
   function copyWhatsAppText() {
     const text = buildWhatsAppSummary();
-    navigator.clipboard.writeText(text).then(() => {
-      alert('WhatsApp-Text kopiert! Du kannst ihn jetzt direkt in die Gruppe einfügen.');
-    }).catch(() => {
-      prompt('Kopiere den Text manuell:', text);
-    });
+    navigator.clipboard.writeText(text).then(() => alert('WhatsApp-Text kopiert!'))
+      .catch(() => prompt('Kopiere den Text manuell:', text));
   }
 
   function addLog(text) {
@@ -811,121 +651,65 @@
       .map(([drinkId, qty]) => {
         const d = state.drinks.find(x => x.id === drinkId);
         return d ? `${qty}× ${d.name}` : null;
-      })
-      .filter(Boolean);
+      }).filter(Boolean);
     return entries.length > 0 ? entries.join(' · ') : 'Keine Getränke ausgewählt';
   }
 
   function renderPeople() {
     renderGroupChips();
     const q = (document.getElementById('search-person').value || '').toLowerCase();
-
-    let filtered = state.people.filter(p => {
-      const matchGroup = selectedGroup === 'ALL' || p.group === selectedGroup;
-      const matchSearch = p.name.toLowerCase().includes(q) || (p.group || '').toLowerCase().includes(q);
-      return matchGroup && matchSearch;
-    });
-
+    let filtered = state.people.filter(p => (selectedGroup === 'ALL' || p.group === selectedGroup) && (p.name.toLowerCase().includes(q) || (p.group || '').toLowerCase().includes(q)));
     filtered.sort((a, b) => {
       if (sortMode === 'group') {
-        const gCmp = (a.group || '').localeCompare(b.group || '', 'de');
+        const gCmp = GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group);
         if (gCmp !== 0) return gCmp;
       }
       return a.name.localeCompare(b.name, 'de', { sensitivity: 'base' });
     });
-
     document.getElementById('people-count-label').innerText = `KOLLEGEN (${filtered.length})`;
-
     const container = document.getElementById('people-list');
     if (filtered.length === 0) {
-      container.innerHTML = `
-        <div class="card" style="text-align:center; padding:26px 16px;">
-          <div style="font-size:34px; margin-bottom:8px;">👋</div>
-          <div style="font-weight:700; font-size:17px; margin-bottom:6px;">Keine Kollegen in dieser Ansicht</div>
-          <div style="font-size:14px; color:var(--muted); margin-bottom:14px;">Lege eine Person an oder wechsle oben die Gruppe.</div>
-          <button class="btn btn-primary" onclick="openAddPersonModal()">+ Kollege anlegen</button>
-        </div>
-      `;
+      container.innerHTML = `<div class="card" style="text-align:center; padding:26px 16px;"><div style="font-size:34px; margin-bottom:8px;">👋</div><div style="font-weight:700; font-size:17px; margin-bottom:6px;">Keine Kollegen in dieser Ansicht</div><button class="btn btn-primary" onclick="openAddPersonModal()">+ Kollege anlegen</button></div>`;
       return;
     }
-
     container.innerHTML = filtered.map(p => {
       const totalItems = Object.values(p.taken || {}).reduce((s, n) => s + (n > 0 ? n : 0), 0);
-      return `
-        <div class="list-item" onclick="openPersonModal('${p.id}')">
-          <div style="flex:1; min-width:0;">
-            <div class="item-title">
-              <span>${p.name}</span>
-              <span class="group-pill">${p.group || 'A1'}</span>
-            </div>
-            <div class="item-drinks">${formatPersonDrinks(p)}</div>
-          </div>
-          <div class="badge">${totalItems} Stk.</div>
-        </div>
-      `;
+      return `<div class="list-item" onclick="openPersonModal('${p.id}')"><div style="flex:1; min-width:0;"><div class="item-title"><span>${p.name}</span><span class="group-pill">${p.group || 'Sonstige'}</span></div><div class="item-drinks">${formatPersonDrinks(p)}</div></div><div class="badge">${totalItems} Stk.</div></div>`;
     }).join('');
   }
 
   function renderDrinks() {
-    const container = document.getElementById('drinks-list');
-    container.innerHTML = state.drinks.map(d => `
+    document.getElementById('drinks-list').innerHTML = state.drinks.map(d => `
       <div class="list-item" onclick="openDrinkManageModal('${d.id}')">
-        <div>
-          <div class="item-title">${d.name}</div>
-          <div class="item-sub">VK: ${fmt(d.sellPrice)} · EK: ${fmt(d.avgCost)} + ${fmt(d.pfand)} Pfand</div>
-        </div>
+        <div style="display:flex; align-items:center; gap:12px; min-width:0;">${renderDrinkThumb(d, false)}<div style="min-width:0;"><div class="item-title">${d.name}</div><div class="item-sub">VK: ${fmt(d.sellPrice)} · EK: ${fmt(d.avgCost)} + ${fmt(d.pfand)} Pfand</div></div></div>
         <div class="badge ${d.stock <= 0 ? 'red' : ''}">${d.stock} Stk.</div>
-      </div>
-    `).join('');
+      </div>`).join('');
   }
 
   function renderKPIs() {
     let openDebt = 0;
-    let credit = 0;
-    state.people.forEach(p => {
-      if (p.balance < 0) openDebt += Math.abs(p.balance);
-      if (p.balance > 0) credit += p.balance;
-    });
-
+    state.people.forEach(p => { if (p.balance < 0) openDebt += Math.abs(p.balance); });
     document.getElementById('kpi-open').innerText = fmt(openDebt);
-    document.getElementById('kpi-credit').innerText = fmt(credit);
-
+    document.getElementById('kpi-prepaid').innerText = fmt(state.prepaidTotal);
     const netProfit = state.totalRevenue - state.totalCostOfGoods - state.totalLossValue;
     const profitEl = document.getElementById('kpi-profit');
     profitEl.innerText = fmt(netProfit);
     profitEl.className = 'kpi-val ' + (netProfit >= 0 ? 'green' : 'red');
-
     document.getElementById('kpi-loss').innerText = fmt(state.totalLossValue);
     document.getElementById('kpi-loss-count').innerText = `${state.totalLossCount} Dosen fehlen`;
+    document.getElementById('kpi-pfand-donation').innerText = fmt(state.pfandDonationOpen);
+    document.getElementById('pfand-donation-sub').innerText = `Bisher zurückgebracht: ${fmt(state.pfandDonationReturned)}`;
     document.getElementById('pfand-info').innerText = `Eingekauftes Pfand: ${fmt(state.pfandPaidOut)} | Über Verkauf gedeckt: ${fmt(state.pfandCollected)}`;
-
     const logEl = document.getElementById('log-list');
-    if (state.logs.length === 0) {
-      logEl.innerHTML = '<div style="color:var(--muted); font-size:13px;">Noch keine Buchungen vorhanden.</div>';
-    } else {
-      logEl.innerHTML = state.logs.map(l => `
-        <div class="log-row">
-          <span>${l.text}</span>
-          <span style="color:var(--muted); white-space:nowrap;">${l.time}</span>
-        </div>
-      `).join('');
-    }
+    logEl.innerHTML = state.logs.length === 0 ? '<div style="color:var(--muted); font-size:13px;">Noch keine Buchungen vorhanden.</div>' :
+      state.logs.map(l => `<div class="log-row"><span>${l.text}</span><span style="color:var(--muted); white-space:nowrap;">${l.time}</span></div>`).join('');
   }
 
-  function renderAll() {
-    renderPeople();
-    renderDrinks();
-    renderKPIs();
-    updateWhatsAppPreview();
-  }
+  function renderAll() { applyDisplayMode(); renderPeople(); renderDrinks(); renderKPIs(); updateWhatsAppPreview(); }
 
   function exportBackup() {
     const str = JSON.stringify(state);
-    navigator.clipboard.writeText(str).then(() => {
-      alert('Backup kopiert! Füge es am besten in eine Apple Notiz ein.');
-    }).catch(() => {
-      prompt('Kopiere diesen Text manuell:', str);
-    });
+    navigator.clipboard.writeText(str).then(() => alert('Backup kopiert!')).catch(() => prompt('Kopiere diesen Text manuell:', str));
   }
 
   function importBackup() {
@@ -934,20 +718,16 @@
     try {
       const parsed = JSON.parse(str);
       if (parsed && Array.isArray(parsed.people)) {
-        state = parsed;
-        save();
-        alert('Backup erfolgreich wiederhergestellt!');
-      } else {
-        alert('Ungültiges Backup-Format.');
-      }
-    } catch (e) {
-      alert('Fehler beim Einlesen des Backups.');
-    }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        state = loadInitialState(); save(); alert('Backup wiederhergestellt!');
+      } else alert('Ungültiges Backup-Format.');
+    } catch (e) { alert('Fehler beim Einlesen des Backups.'); }
   }
 
   function resetAllData() {
-    if (!confirm('Wirklich ALLE Kollegen, Getränke und Buchungen löschen?')) return;
+    if (!confirm('Wirklich ALLE Daten löschen?')) return;
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem('getraenke_kasse_v3');
     localStorage.removeItem('getraenke_kasse_v2');
     location.reload();
   }
