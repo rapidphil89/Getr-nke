@@ -163,4 +163,576 @@
       <div style="display:flex; gap:8px;">
         <input type="text" inputmode="decimal" id="pfand-donation-input" placeholder="Betrag in € (z. B. 4,50)" style="margin:0;" />
         <button class="btn btn-green" style="margin:0; width:auto; padding:0 14px;" onclick="addPfandDonation()">+ Spende</button>
-        <button class="btn btn-gray" style="margin:0; width:auto; padding:0 14px;" onclick="returnPfand
+        <button class="btn btn-gray" style="margin:0; width:auto; padding:0 14px;" onclick="returnPfandDonation()">Zurück</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="kpi-label">Pfand-Übersicht</div>
+      <div style="font-size:14px; margin-top:6px;" id="pfand-info">Eingekauftes Pfand: 0,00 € | Verkauftes Pfand: 0,00 €</div>
+    </div>
+
+    <div class="section-title">LETZTE BUCHUNGEN</div>
+    <div class="card" id="log-list">Noch keine Buchungen vorhanden.</div>
+  </div>
+
+  <div id="tab-setup" class="tab-content">
+    <div class="card">
+      <h3 style="margin-top:0">📲 WhatsApp-Zusammenfassung</h3>
+      <p style="font-size:13px; color:var(--muted); margin-top:4px;">Erstellt eine Übersicht der offenen Beträge für deine WhatsApp-Gruppe.</p>
+      <label style="font-size:13px; color:var(--muted);">Gruppe filtern (optional)</label>
+      <select id="wa-group-select" onchange="updateWhatsAppPreview()">
+        <option value="ALL">Alle Gruppen</option>
+        <option value="A1">Gruppe A1</option>
+        <option value="A2">Gruppe A2</option>
+        <option value="B1">Gruppe B1</option>
+        <option value="B2">Gruppe B2</option>
+        <option value="C1">Gruppe C1</option>
+        <option value="C2">Gruppe C2</option>
+        <option value="Sonstige">Gruppe Sonstige</option>
+      </select>
+      <textarea id="wa-preview" rows="6" style="font-size:14px; background:var(--bg);" readonly></textarea>
+      <button class="btn btn-green" onclick="copyWhatsAppText()">📋 WhatsApp-Text kopieren</button>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Anzeige-Modus</h3>
+      <button class="btn btn-gray" onclick="setDisplayMode('light')">☀️ Hell</button>
+      <button class="btn btn-gray" onclick="setDisplayMode('night')">🌙 Night-Modus</button>
+      <button class="btn btn-gray" onclick="setDisplayMode('bw')">⬛ Schwarz-Weiß</button>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Schnellstart</h3>
+      <button class="btn btn-primary" onclick="openAddPersonModal()">+ Kollege hinzufügen</button>
+      <button class="btn btn-gray" onclick="openAddDrinkModal()">+ Getränk hinzufügen</button>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Datensicherung (Backup)</h3>
+      <button class="btn btn-gray" onclick="exportBackup()">📋 Backup in Zwischenablage kopieren</button>
+      <button class="btn btn-gray" onclick="importBackup()">📥 Backup wiederherstellen</button>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0; color:var(--red);">Zurücksetzen</h3>
+      <button class="btn btn-red" onclick="resetAllData()">Alle Daten komplett löschen</button>
+    </div>
+  </div>
+</main>
+
+<nav>
+  <button class="active" onclick="switchTab('strichliste', this)"><span class="ico">👥</span>Strichliste</button>
+  <button onclick="switchTab('kuehlschrank', this)"><span class="ico">🧊</span>Kühlschrank</button>
+  <button onclick="switchTab('abrechnung', this)"><span class="ico">📊</span>Abrechnung</button>
+  <button onclick="switchTab('setup', this)"><span class="ico">⚙️</span>Setup & Backup</button>
+</nav>
+
+<div class="modal-backdrop" id="modal-backdrop" onclick="closeModalOnBg(event)">
+  <div class="modal" id="modal-content"></div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'getraenke_kasse_v4';
+  const GROUPS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'Sonstige'];
+  const MODES = ['light', 'night', 'bw'];
+
+  function parseDecimal(val) {
+    if (typeof val === 'number') return val;
+    if (!val) return NaN;
+    return parseFloat(String(val).replace(',', '.').trim());
+  }
+
+  function loadInitialState() {
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('getraenke_kasse_v3') || localStorage.getItem('getraenke_kasse_v2');
+    const parsed = raw ? JSON.parse(raw) : null;
+    const base = parsed || {
+      people: [],
+      drinks: [{ id: 'd1', name: 'Red Bull 0,25l', stock: 0, sellPrice: 2.00, avgCost: 1.59, pfand: 0.25, image: '' }],
+      logs: [],
+      totalRevenue: 0, totalCostOfGoods: 0, totalLossValue: 0, totalLossCount: 0,
+      pfandPaidOut: 0, pfandCollected: 0, pfandDonationOpen: 0, pfandDonationReturned: 0,
+      prepaidTotal: 0, displayMode: 'light'
+    };
+    base.people = (base.people || []).map(p => ({
+      ...p,
+      group: GROUPS.includes(p.group) ? p.group : 'Sonstige',
+      balance: p.balance < 0 ? p.balance : 0,
+      taken: p.taken || {}
+    }));
+    base.drinks = (base.drinks || []).map(d => ({ ...d, image: d.image || '' }));
+    base.pfandDonationOpen = base.pfandDonationOpen || 0;
+    base.pfandDonationReturned = base.pfandDonationReturned || 0;
+    base.prepaidTotal = base.prepaidTotal || 0;
+    base.displayMode = MODES.includes(base.displayMode) ? base.displayMode : 'light';
+    return base;
+  }
+
+  let state = loadInitialState();
+  let selectedGroup = 'ALL';
+  let sortMode = 'alpha';
+  let draftDrinkImage = '';
+
+  function applyDisplayMode() {
+    document.body.classList.remove('theme-night', 'theme-bw');
+    if (state.displayMode === 'night') document.body.classList.add('theme-night');
+    else if (state.displayMode === 'bw') document.body.classList.add('theme-bw');
+    const labels = { light: 'Modus: Hell', night: 'Modus: Night', bw: 'Modus: S/W' };
+    const btn = document.getElementById('mode-cycle-btn');
+    if (btn) btn.innerText = labels[state.displayMode] || 'Modus: Hell';
+  }
+
+  function setDisplayMode(mode) {
+    if (!MODES.includes(mode)) return;
+    state.displayMode = mode;
+    applyDisplayMode();
+    save();
+  }
+
+  function cycleDisplayMode() {
+    const idx = MODES.indexOf(state.displayMode);
+    setDisplayMode(MODES[(idx + 1) % MODES.length]);
+  }
+
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    renderAll();
+  }
+
+  function fmt(num) { return (num || 0).toFixed(2).replace('.', ',') + ' €'; }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    btn.classList.add('active');
+    const titles = { strichliste: 'Strichliste', kuehlschrank: 'Kühlschrank', abrechnung: 'Abrechnung', setup: 'Setup & Backup' };
+    document.getElementById('page-title').innerText = titles[tab];
+    const topBtn = document.getElementById('top-action-btn');
+    if (tab === 'strichliste') { topBtn.style.display = 'inline-block'; topBtn.innerText = '+ Kollege'; topBtn.onclick = openAddPersonModal; }
+    else if (tab === 'kuehlschrank') { topBtn.style.display = 'inline-block'; topBtn.innerText = '+ Getränk'; topBtn.onclick = openAddDrinkModal; }
+    else { topBtn.style.display = 'none'; }
+    renderAll();
+  }
+
+  function openModal(html) { document.getElementById('modal-content').innerHTML = html; document.getElementById('modal-backdrop').classList.add('open'); }
+  function closeModal() { document.getElementById('modal-backdrop').classList.remove('open'); }
+  function closeModalOnBg(e) { if (e.target.id === 'modal-backdrop') closeModal(); }
+
+  function renderDrinkThumb(drink, small = false) {
+    const cls = small ? 'drink-thumb-sm' : 'drink-thumb';
+    if (drink && drink.image) return `<img class="${cls}" src="${drink.image}" alt="${drink.name}" />`;
+    return `<span class="${cls}">🥤</span>`;
+  }
+
+  function handleDrinkImageUpload(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const maxSide = 140;
+        let w = img.width, h = img.height;
+        if (w > h && w > maxSide) { h = Math.round((h * maxSide) / w); w = maxSide; }
+        else if (h >= w && h > maxSide) { w = Math.round((w * maxSide) / h); h = maxSide; }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        draftDrinkImage = canvas.toDataURL('image/jpeg', 0.72);
+        const preview = document.getElementById('drink-img-preview');
+        if (preview) preview.innerHTML = `<img src="${draftDrinkImage}" style="width:48px;height:48px;border-radius:10px;object-fit:cover;border:1px solid var(--border);" /> <span style="font-size:12px;color:var(--muted);">Minibild bereit</span>`;
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearDraftDrinkImage() {
+    draftDrinkImage = '';
+    const preview = document.getElementById('drink-img-preview');
+    if (preview) preview.innerHTML = `<span style="font-size:12px;color:var(--muted);">Kein Minibild gewählt (Standard: 🥤)</span>`;
+  }
+
+  function renderGroupChips() {
+    const bar = document.getElementById('group-filter-bar');
+    bar.innerHTML = ['ALL', ...GROUPS].map(g => `<button class="chip ${selectedGroup === g ? 'active' : ''}" onclick="selectGroup('${g}')">${g === 'ALL' ? 'Alle Gruppen' : g}</button>`).join('');
+  }
+
+  function selectGroup(g) { selectedGroup = g; renderPeople(); }
+  function toggleSortMode() {
+    sortMode = sortMode === 'alpha' ? 'group' : 'alpha';
+    document.getElementById('sort-toggle-btn').innerText = sortMode === 'alpha' ? 'Sortierung: A–Z' : 'Sortierung: Gruppe';
+    renderPeople();
+  }
+
+  function groupOptionsHtml(selected) {
+    return GROUPS.map(g => `<option value="${g}" ${g === selected ? 'selected' : ''}>Gruppe ${g}</option>`).join('');
+  }
+
+  function openAddPersonModal() {
+    const defaultGroup = selectedGroup !== 'ALL' ? selectedGroup : 'A1';
+    openModal(`
+      <div class="modal-header"><h2>Neuen Kollegen anlegen</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
+      <label style="font-size:13px; color:var(--muted);">Name</label>
+      <input type="text" id="new-person-name" placeholder="z. B. BRANDSTETTER" />
+      <label style="font-size:13px; color:var(--muted);">Gruppe / Halbgruppe</label>
+      <select id="new-person-group">${groupOptionsHtml(defaultGroup)}</select>
+      <button class="btn btn-primary" onclick="addPerson()">Speichern</button>
+    `);
+    setTimeout(() => document.getElementById('new-person-name')?.focus(), 100);
+  }
+
+  function addPerson() {
+    const name = document.getElementById('new-person-name').value.trim();
+    const group = document.getElementById('new-person-group').value;
+    if (!name) return alert('Bitte einen Namen eingeben.');
+    state.people.push({ id: 'p_' + Date.now(), name, group, balance: 0, taken: {} });
+    save(); closeModal();
+  }
+
+  function changePersonGroup(personId, newGroup) {
+    const p = state.people.find(x => x.id === personId);
+    if (!p) return;
+    p.group = newGroup; save();
+  }
+
+  function openPersonModal(personId) {
+    const p = state.people.find(x => x.id === personId);
+    if (!p) return;
+    const openAmount = p.balance < 0 ? Math.abs(p.balance) : 0;
+    const drinkRows = state.drinks.map(d => {
+      const count = (p.taken && p.taken[d.id]) || 0;
+      const stockCls = d.stock <= 0 ? 'red' : '';
+      return `
+        <div class="counter-row">
+          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+            ${renderDrinkThumb(d, true)}
+            <div style="min-width:0;">
+              <div style="font-weight:600; font-size:15px;">${d.name}</div>
+              <div style="font-size:12px; color:var(--muted);">${fmt(d.sellPrice)} · Kühlschrank: <span class="${stockCls}">${d.stock}</span></div>
+            </div>
+          </div>
+          <div class="counter-controls">
+            <button class="step-btn" onclick="adjustDrink('${p.id}', '${d.id}', -1)" ${count <= 0 ? 'disabled style="opacity:0.35;"' : ''}>−</button>
+            <span class="count-num">${count}</span>
+            <button class="step-btn plus" onclick="adjustDrink('${p.id}', '${d.id}', 1)">+</button>
+          </div>
+        </div>`;
+    }).join('');
+
+    openModal(`
+      <div class="modal-header">
+        <div><h2>${p.name}</h2><div style="font-size:12px; color:var(--muted); margin-top:2px;">Gruppe ${p.group}</div></div>
+        <button class="close-btn" onclick="closeModal()">✕</button>
+      </div>
+      <div class="section-title" style="margin-left:0; margin-top:4px;">GETRÄNKE AUSWÄHLEN (+ / −)</div>
+      ${drinkRows || '<div class="card" style="font-size:13px; color:var(--muted);">Noch keine Getränke im Kühlschrank angelegt.</div>'}
+      <div class="card" style="background:var(--bg); margin-top:14px;">
+        <div style="font-size:15px; margin-bottom:10px;">Offener Betrag: <strong class="red">${fmt(openAmount)}</strong></div>
+        <label style="font-size:12px; color:var(--muted);">Bezahlten Betrag eintragen (€)</label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" inputmode="decimal" id="pay-amount" placeholder="Betrag in €" value="${openAmount > 0 ? openAmount.toFixed(2).replace('.', ',') : ''}" style="margin:0;" />
+          <button class="btn btn-green" style="margin:0; width:auto; padding:0 18px;" onclick="recordPayment('${p.id}')">Bezahlt</button>
+        </div>
+      </div>
+      <label style="font-size:12px; color:var(--muted);">Gruppe wechseln</label>
+      <select onchange="changePersonGroup('${p.id}', this.value)">${groupOptionsHtml(p.group)}</select>
+      <button class="btn btn-gray" style="color:var(--red);" onclick="deletePerson('${p.id}')">Kollegen löschen</button>
+    `);
+  }
+
+  function adjustDrink(personId, drinkId, delta) {
+    const p = state.people.find(x => x.id === personId);
+    const d = state.drinks.find(x => x.id === drinkId);
+    if (!p || !d) return;
+    p.taken = p.taken || {};
+    const currentCount = p.taken[drinkId] || 0;
+    if (delta < 0 && currentCount <= 0) return;
+    if (delta > 0 && d.stock <= 0 && !confirm(`${d.name} hat im Kühlschrank 0 Stück Bestand. Trotzdem +1 buchen?`)) return;
+    p.taken[drinkId] = currentCount + delta;
+    if (p.taken[drinkId] <= 0) delete p.taken[drinkId];
+    p.balance = Math.min(0, p.balance - delta * d.sellPrice);
+    d.stock -= delta;
+    state.totalRevenue += delta * d.sellPrice;
+    state.totalCostOfGoods += delta * (d.avgCost + d.pfand);
+    state.pfandCollected += delta * d.pfand;
+    addLog(`${p.name}: ${delta > 0 ? '+1' : '−1'} ${d.name}`);
+    save(); openPersonModal(personId);
+  }
+
+  function recordPayment(personId) {
+    const p = state.people.find(x => x.id === personId);
+    const val = parseDecimal(document.getElementById('pay-amount').value);
+    if (!p || isNaN(val) || val <= 0) return alert('Bitte einen gültigen Betrag eingeben.');
+    const prevDebt = p.balance < 0 ? Math.abs(p.balance) : 0;
+    const applied = Math.min(prevDebt, val);
+    p.balance = Math.min(0, p.balance + applied);
+    if (applied >= prevDebt - 0.001) p.taken = {};
+    addLog(`💶 ${p.name} zahlt ${fmt(applied)}`);
+    save(); openPersonModal(personId);
+  }
+
+  function deletePerson(personId) {
+    if (!confirm('Kollegen wirklich löschen?')) return;
+    state.people = state.people.filter(x => x.id !== personId);
+    save(); closeModal();
+  }
+
+  function openAddDrinkModal() {
+    draftDrinkImage = '';
+    openModal(`
+      <div class="modal-header"><h2>Neues Getränk anlegen</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
+      <label style="font-size:13px; color:var(--muted);">Bezeichnung</label>
+      <input type="text" id="d-name" placeholder="z. B. Red Bull 0,25l" />
+      <label style="font-size:13px; color:var(--muted);">Minibild (optional)</label>
+      <input type="file" accept="image/*" onchange="handleDrinkImageUpload(event)" />
+      <div id="drink-img-preview" style="display:flex; align-items:center; gap:10px; margin-bottom:10px;"><span style="font-size:12px;color:var(--muted);">Kein Minibild gewählt (Standard: 🥤)</span></div>
+      <label style="font-size:13px; color:var(--muted);">Verkaufspreis an Kollegen (€)</label>
+      <input type="text" inputmode="decimal" id="d-sell" value="2,00" />
+      <label style="font-size:13px; color:var(--muted);">Einkaufspreis pro Dose ohne Pfand (€)</label>
+      <input type="text" inputmode="decimal" id="d-cost" value="1,59" />
+      <label style="font-size:13px; color:var(--muted);">Pfand pro Dose (€)</label>
+      <input type="text" inputmode="decimal" id="d-pfand" value="0,25" />
+      <label style="font-size:13px; color:var(--muted);">Anfangsbestand (Dosen)</label>
+      <input type="number" id="d-stock" value="24" />
+      <label style="font-size:13px; color:var(--muted);">Davon bereits von dir vorausbezahlt (€)</label>
+      <input type="text" inputmode="decimal" id="d-prepaid" value="0,00" />
+      <button class="btn btn-primary" onclick="addDrink()">Speichern</button>
+    `);
+  }
+
+  function addDrink() {
+    const name = document.getElementById('d-name').value.trim();
+    const sellPrice = parseDecimal(document.getElementById('d-sell').value) || 0;
+    const avgCost = parseDecimal(document.getElementById('d-cost').value) || 0;
+    const pfand = parseDecimal(document.getElementById('d-pfand').value) || 0;
+    const stock = parseInt(document.getElementById('d-stock').value) || 0;
+    const prepaid = parseDecimal(document.getElementById('d-prepaid').value) || 0;
+    if (!name) return alert('Bitte Namen eingeben.');
+    state.drinks.push({ id: 'd_' + Date.now(), name, stock, sellPrice, avgCost, pfand, image: draftDrinkImage || '' });
+    if (stock > 0) { state.pfandPaidOut += stock * pfand; addLog(`📦 Einkauf: ${stock}x ${name} à ${fmt(avgCost)} (+${fmt(pfand)} Pfand)`); }
+    if (prepaid > 0) state.prepaidTotal += prepaid;
+    draftDrinkImage = '';
+    save(); closeModal();
+  }
+
+  function openDrinkManageModal(drinkId) {
+    const d = state.drinks.find(x => x.id === drinkId);
+    if (!d) return;
+    draftDrinkImage = d.image || '';
+    openModal(`
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:10px;">${renderDrinkThumb(d, false)}<h2 style="margin:0;">${d.name}</h2></div>
+        <button class="close-btn" onclick="closeModal()">✕</button>
+      </div>
+      <div style="font-size:14px; color:var(--muted); margin-bottom:14px;">Aktueller Soll-Bestand: <strong>${d.stock} Stück</strong><br>VK: ${fmt(d.sellPrice)} · Ø EK: ${fmt(d.avgCost)} + ${fmt(d.pfand)} Pfand</div>
+      <div class="section-title" style="margin-left:0;">MINIBILD ÄNDERN</div>
+      <input type="file" accept="image/*" onchange="handleDrinkImageUpload(event)" />
+      <div id="drink-img-preview" style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px;">
+        <div style="display:flex; align-items:center; gap:10px;">${renderDrinkThumb(d, false)}<span style="font-size:12px; color:var(--muted);">Aktuelles Minibild</span></div>
+        <button class="btn btn-gray" style="width:auto; padding:6px 10px; font-size:12px; margin:0;" onclick="clearDraftDrinkImage()">Entfernen</button>
+      </div>
+      <button class="btn btn-gray" style="margin-bottom:14px;" onclick="saveDrinkImage('${d.id}')">Minibild speichern</button>
+      <div class="section-title" style="margin-left:0;">1. NEUEN EINKAUF EINTRAGEN</div>
+      <div class="grid-2" style="margin-bottom:6px;">
+        <div><label style="font-size:12px; color:var(--muted);">Menge (Dosen)</label><input type="number" id="buy-qty" value="24" /></div>
+        <div><label style="font-size:12px; color:var(--muted);">EK pro Dose (€)</label><input type="text" inputmode="decimal" id="buy-cost" value="${d.avgCost.toFixed(2).replace('.', ',')}" /></div>
+      </div>
+      <label style="font-size:12px; color:var(--muted);">Vorauszahlung aus eigener Tasche (€, optional)</label>
+      <input type="text" inputmode="decimal" id="buy-prepaid" value="0,00" />
+      <button class="btn btn-primary" onclick="restockDrink('${d.id}')">+ Einkauf dazubuchen</button>
+      <div class="section-title" style="margin-left:0; margin-top:18px;">2. KÜHLSCHRANK-INVENTUR (SCHWUND / DIEBSTAHL)</div>
+      <label style="font-size:12px; color:var(--muted);">Tatsächlich gezählte Dosen im Kühlschrank:</label>
+      <div style="display:flex; gap:8px;">
+        <input type="number" id="inv-actual" value="${Math.max(0, d.stock)}" style="margin:0;" />
+        <button class="btn btn-orange" style="margin:0; width:auto; padding:0 16px;" onclick="runInventory('${d.id}')">Prüfen</button>
+      </div>
+      <button class="btn btn-gray" style="margin-top:16px; color:var(--red);" onclick="deleteDrink('${d.id}')">Getränk löschen</button>
+    `);
+  }
+
+  function saveDrinkImage(drinkId) {
+    const d = state.drinks.find(x => x.id === drinkId);
+    if (!d) return;
+    d.image = draftDrinkImage || '';
+    save(); openDrinkManageModal(drinkId);
+  }
+
+  function restockDrink(drinkId) {
+    const d = state.drinks.find(x => x.id === drinkId);
+    const qty = parseInt(document.getElementById('buy-qty').value);
+    const cost = parseDecimal(document.getElementById('buy-cost').value);
+    const prepaid = parseDecimal(document.getElementById('buy-prepaid').value) || 0;
+    if (!d || isNaN(qty) || qty <= 0 || isNaN(cost)) return alert('Bitte gültige Werte eingeben.');
+    const totalOldVal = Math.max(0, d.stock) * d.avgCost;
+    const totalNewVal = qty * cost;
+    const newTotalStock = Math.max(0, d.stock) + qty;
+    d.avgCost = newTotalStock > 0 ? (totalOldVal + totalNewVal) / newTotalStock : cost;
+    d.stock += qty;
+    state.pfandPaidOut += qty * d.pfand;
+    if (prepaid > 0) state.prepaidTotal += prepaid;
+    addLog(`📦 Nachkauf: +${qty}x ${d.name} à ${fmt(cost)}`);
+    save(); closeModal();
+  }
+
+  function runInventory(drinkId) {
+    const d = state.drinks.find(x => x.id === drinkId);
+    const actual = parseInt(document.getElementById('inv-actual').value);
+    if (!d || isNaN(actual) || actual < 0) return alert('Bitte gültige Anzahl eingeben.');
+    const diff = d.stock - actual;
+    if (diff > 0) {
+      const lossVal = diff * (d.avgCost + d.pfand);
+      state.totalLossCount += diff; state.totalLossValue += lossVal;
+      addLog(`🚨 Schwund/Diebstahl: ${diff}x ${d.name} (-${fmt(lossVal)})`);
+      alert(`${diff} Dosen fehlen! Wurden als Schwund/Diebstahl (-${fmt(lossVal)}) vom Gewinn abgezogen.`);
+    } else if (diff < 0) addLog(`ℹ️ Inventur-Plus: +${Math.abs(diff)}x ${d.name}`);
+    d.stock = actual; save(); closeModal();
+  }
+
+  function deleteDrink(drinkId) {
+    if (!confirm('Getränk wirklich löschen?')) return;
+    state.drinks = state.drinks.filter(x => x.id !== drinkId);
+    save(); closeModal();
+  }
+
+  function addPfandDonation() {
+    const val = parseDecimal(document.getElementById('pfand-donation-input').value);
+    if (isNaN(val) || val <= 0) return alert('Bitte einen Betrag für die Pfand-Spende eingeben.');
+    state.pfandDonationOpen += val;
+    document.getElementById('pfand-donation-input').value = '';
+    addLog(`♻️ Pfand-Spende dazu: +${fmt(val)}`);
+    save();
+  }
+
+  function returnPfandDonation() {
+    const inputVal = parseDecimal(document.getElementById('pfand-donation-input').value);
+    if (state.pfandDonationOpen <= 0) return alert('Aktuell ist kein offenes Spenden-Pfand vorhanden.');
+    const amount = (!isNaN(inputVal) && inputVal > 0) ? Math.min(state.pfandDonationOpen, inputVal) : state.pfandDonationOpen;
+    state.pfandDonationOpen -= amount;
+    state.pfandDonationReturned += amount;
+    document.getElementById('pfand-donation-input').value = '';
+    addLog(`♻️ Pfand-Spende zurückgebracht: ${fmt(amount)}`);
+    save();
+  }
+
+  function buildWhatsAppSummary() {
+    const grp = document.getElementById('wa-group-select')?.value || 'ALL';
+    const list = state.people
+      .filter(p => p.balance < -0.001 && (grp === 'ALL' || p.group === grp))
+      .sort((a, b) => a.name.localeCompare(b.name, 'de', { sensitivity: 'base' }));
+    if (list.length === 0) return 'Keine offenen Beträge vorhanden 👍';
+    const header = grp === 'ALL' ? 'Offene Getränke-Beträge:' : `Offene Getränke-Beträge (Gruppe ${grp}):`;
+    return `${header}\n\n${list.map(p => `${p.name}: ${fmt(Math.abs(p.balance))}`).join('\n')}`;
+  }
+
+  function updateWhatsAppPreview() {
+    const el = document.getElementById('wa-preview');
+    if (el) el.value = buildWhatsAppSummary();
+  }
+
+  function copyWhatsAppText() {
+    const text = buildWhatsAppSummary();
+    navigator.clipboard.writeText(text).then(() => alert('WhatsApp-Text kopiert!'))
+      .catch(() => prompt('Kopiere den Text manuell:', text));
+  }
+
+  function addLog(text) {
+    const now = new Date();
+    const time = now.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + ' ' +
+                 now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    state.logs.unshift({ time, text });
+    if (state.logs.length > 100) state.logs.pop();
+  }
+
+  function formatPersonDrinks(person) {
+    const entries = Object.entries(person.taken || {})
+      .filter(([, qty]) => qty > 0)
+      .map(([drinkId, qty]) => {
+        const d = state.drinks.find(x => x.id === drinkId);
+        return d ? `${qty}× ${d.name}` : null;
+      }).filter(Boolean);
+    return entries.length > 0 ? entries.join(' · ') : 'Keine Getränke ausgewählt';
+  }
+
+  function renderPeople() {
+    renderGroupChips();
+    const q = (document.getElementById('search-person').value || '').toLowerCase();
+    let filtered = state.people.filter(p => (selectedGroup === 'ALL' || p.group === selectedGroup) && (p.name.toLowerCase().includes(q) || (p.group || '').toLowerCase().includes(q)));
+    filtered.sort((a, b) => {
+      if (sortMode === 'group') {
+        const gCmp = GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group);
+        if (gCmp !== 0) return gCmp;
+      }
+      return a.name.localeCompare(b.name, 'de', { sensitivity: 'base' });
+    });
+    document.getElementById('people-count-label').innerText = `KOLLEGEN (${filtered.length})`;
+    const container = document.getElementById('people-list');
+    if (filtered.length === 0) {
+      container.innerHTML = `<div class="card" style="text-align:center; padding:26px 16px;"><div style="font-size:34px; margin-bottom:8px;">👋</div><div style="font-weight:700; font-size:17px; margin-bottom:6px;">Keine Kollegen in dieser Ansicht</div><button class="btn btn-primary" onclick="openAddPersonModal()">+ Kollege anlegen</button></div>`;
+      return;
+    }
+    container.innerHTML = filtered.map(p => {
+      const totalItems = Object.values(p.taken || {}).reduce((s, n) => s + (n > 0 ? n : 0), 0);
+      return `<div class="list-item" onclick="openPersonModal('${p.id}')"><div style="flex:1; min-width:0;"><div class="item-title"><span>${p.name}</span><span class="group-pill">${p.group || 'Sonstige'}</span></div><div class="item-drinks">${formatPersonDrinks(p)}</div></div><div class="badge">${totalItems} Stk.</div></div>`;
+    }).join('');
+  }
+
+  function renderDrinks() {
+    document.getElementById('drinks-list').innerHTML = state.drinks.map(d => `
+      <div class="list-item" onclick="openDrinkManageModal('${d.id}')">
+        <div style="display:flex; align-items:center; gap:12px; min-width:0;">${renderDrinkThumb(d, false)}<div style="min-width:0;"><div class="item-title">${d.name}</div><div class="item-sub">VK: ${fmt(d.sellPrice)} · EK: ${fmt(d.avgCost)} + ${fmt(d.pfand)} Pfand</div></div></div>
+        <div class="badge ${d.stock <= 0 ? 'red' : ''}">${d.stock} Stk.</div>
+      </div>`).join('');
+  }
+
+  function renderKPIs() {
+    let openDebt = 0;
+    state.people.forEach(p => { if (p.balance < 0) openDebt += Math.abs(p.balance); });
+    document.getElementById('kpi-open').innerText = fmt(openDebt);
+    document.getElementById('kpi-prepaid').innerText = fmt(state.prepaidTotal);
+    const netProfit = state.totalRevenue - state.totalCostOfGoods - state.totalLossValue;
+    const profitEl = document.getElementById('kpi-profit');
+    profitEl.innerText = fmt(netProfit);
+    profitEl.className = 'kpi-val ' + (netProfit >= 0 ? 'green' : 'red');
+    document.getElementById('kpi-loss').innerText = fmt(state.totalLossValue);
+    document.getElementById('kpi-loss-count').innerText = `${state.totalLossCount} Dosen fehlen`;
+    document.getElementById('kpi-pfand-donation').innerText = fmt(state.pfandDonationOpen);
+    document.getElementById('pfand-donation-sub').innerText = `Bisher zurückgebracht: ${fmt(state.pfandDonationReturned)}`;
+    document.getElementById('pfand-info').innerText = `Eingekauftes Pfand: ${fmt(state.pfandPaidOut)} | Über Verkauf gedeckt: ${fmt(state.pfandCollected)}`;
+    const logEl = document.getElementById('log-list');
+    logEl.innerHTML = state.logs.length === 0 ? '<div style="color:var(--muted); font-size:13px;">Noch keine Buchungen vorhanden.</div>' :
+      state.logs.map(l => `<div class="log-row"><span>${l.text}</span><span style="color:var(--muted); white-space:nowrap;">${l.time}</span></div>`).join('');
+  }
+
+  function renderAll() { applyDisplayMode(); renderPeople(); renderDrinks(); renderKPIs(); updateWhatsAppPreview(); }
+
+  function exportBackup() {
+    const str = JSON.stringify(state);
+    navigator.clipboard.writeText(str).then(() => alert('Backup kopiert!')).catch(() => prompt('Kopiere diesen Text manuell:', str));
+  }
+
+  function importBackup() {
+    const str = prompt('Füge hier deinen gesicherten Backup-Text ein:');
+    if (!str) return;
+    try {
+      const parsed = JSON.parse(str);
+      if (parsed && Array.isArray(parsed.people)) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        state = loadInitialState(); save(); alert('Backup wiederhergestellt!');
+      } else alert('Ungültiges Backup-Format.');
+    } catch (e) { alert('Fehler beim Einlesen des Backups.'); }
+  }
+
+  function resetAllData() {
+    if (!confirm('Wirklich ALLE Daten löschen?')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem('getraenke_kasse_v3');
+    localStorage.removeItem('getraenke_kasse_v2');
+    location.reload();
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
